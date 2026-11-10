@@ -38,7 +38,8 @@ public class AutonMovement extends OpMode {
 
         Pose pose2 = poseFactory.of(pose1.x(), pose1.y(), pose1.heading());
 
-
+        Pose heading_start = poseFactory.of(pose1.x(), pose1.y(), pose1.heading());
+        Pose heading_end = poseFactory.of(pose2.x(), pose2.y(), pose2.heading());
         Path path = line(pose1, pose2).linear(heading_start, heading_end); // The path is a straight line from pose1 to pose2. The robot will turn from heading_start to heading_end
 
         return follow(follower, path);

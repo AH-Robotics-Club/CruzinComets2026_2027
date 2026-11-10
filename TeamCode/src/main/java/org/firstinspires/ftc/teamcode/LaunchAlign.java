@@ -72,6 +72,7 @@ public class LaunchAlign extends OpMode {
 
         follower.update();
 
+
     }
 
     @Override

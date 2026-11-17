@@ -36,10 +36,10 @@ public class Constants {
     }
 
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("front_left_drive");
-        c.frontRightName.set("front_right_drive");
-        c.backLeftName.set("back_left_drive");
-        c.backRightName.set("back_right_drive");
+        c.frontLeftName.set("fld");
+        c.frontRightName.set("frd");
+        c.backLeftName.set("bld");
+        c.backRightName.set("brd");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);

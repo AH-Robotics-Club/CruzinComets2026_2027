@@ -24,16 +24,27 @@ public class CameraAim extends OpMode {
 
 
 
-    // ----------- PID Controller -----------
-    double kP = 0.002;
+    // ----------- Rotation PID Controller -----------
+    double kP=0.0420; // Experimentally determined P value
     double error = 0.0;
     double lastError = 0.0;
     double goalX = 0.0; // Offset
     double goalY = 0.0; // Offset
     double angle_tolerance = 0.4;
-    double kD = 0.0001;
+    double kD = 0.0001; // Experimentally determined D value
     double curTime = 0;
     double lastTime = 0;
+
+    // ----------- Forward PID Controller -----------
+    double kP_distance=0.0500; // Experimentally determined P value
+    double error_distance = 0.0;
+    double lastError_distance = 0.0;
+    double goalRange = 50.0; // Offset
+    double goalY_distance = 0.0; // Offset
+    double distance_tolerance = 0.4;
+    double kD_distance = 0.0010; // Experimentally determined D value
+    double curTime_distance = 0;
+    double lastTime_distance = 0;
 
     // ---------------------- driving setup ----------------------
     double forward, strafe, rotate;
@@ -71,10 +82,9 @@ public class CameraAim extends OpMode {
         strafe = -gamepad1.left_stick_x;
         rotate = gamepad1.right_stick_x;
 
-        // P = 0.0420
-        // D = 0.0001
-        kP=0.0420;
-        kD = 0.0001;
+
+
+
 
         // Get apriltag info
         Camera.get("BLUE AUDIENCE").ifPresent((tag)->{
@@ -109,6 +119,33 @@ public class CameraAim extends OpMode {
                 lastError=0;
 
             }
+
+
+            if (gamepad1.right_trigger_pressed){
+                telemetry.addLine("Right Trigger in loop");
+
+                error_distance = -(goalRange  - tag.ftcPose.range*Math.cos(tag.ftcPose.elevation*Math.PI/180.0));
+
+                if (Math.abs(error_distance)<distance_tolerance){
+                    forward = 0;
+                }else{
+                    double pTerm_distance = error_distance * kP_distance;
+
+                    curTime_distance = getRuntime();
+                    double dT_distance = curTime_distance - lastTime_distance;
+                    double dTerm_distance = ((error_distance-lastError_distance) / dT_distance)*kD_distance;
+
+                    forward = Range.clip(pTerm_distance+dTerm_distance, -1, 1);
+
+                    lastError_distance = error_distance;
+                    lastTime_distance=curTime_distance;
+                }
+            }
+            else{
+                lastTime_distance=getRuntime();
+                lastError_distance=0;
+
+            }
         });
 
 
@@ -124,23 +161,23 @@ public class CameraAim extends OpMode {
 
         // Update P and D on the fly
         // 'B' button cycles through different step sizes for tuning precision
-//        if (gamepad1.bWasPressed()){
-//            stepIndex = (stepIndex+1)%stepSizes.length; // Modulo wraps the index back to 0.
-//        }
-//
-//        if (gamepad1.dpadLeftWasPressed()){
-//            kP-=stepSizes[stepIndex];
-//        }
-//        if (gamepad1.dpadRightWasPressed()){
-//            kP+=stepSizes[stepIndex];
-//        }
-//
-//        if (gamepad1.dpadUpWasPressed()){
-//            kD+=stepSizes[stepIndex];
-//        }
-//        if (gamepad1.dpadDownWasPressed()){
-//            kD-=stepSizes[stepIndex];
-//        }
+        if (gamepad1.bWasPressed()){
+            stepIndex = (stepIndex+1)%stepSizes.length; // Modulo wraps the index back to 0.
+        }
+
+        if (gamepad1.dpadLeftWasPressed()){
+            kP_distance-=stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadRightWasPressed()){
+            kP_distance+=stepSizes[stepIndex];
+        }
+
+        if (gamepad1.dpadUpWasPressed()){
+            kD_distance+=stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadDownWasPressed()){
+            kD_distance-=stepSizes[stepIndex];
+        }
 
 
 
@@ -148,10 +185,10 @@ public class CameraAim extends OpMode {
         telemetry.addData("Left Trigger", gamepad1.left_trigger_pressed);
 
 
-//        telemetry.addLine("---------------------------------");
-//        telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP);
-//        telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD);
-//        telemetry.addData("Step Size", "%.4f (O)", stepSizes[stepIndex]);
+        telemetry.addLine("---------------------------------");
+        telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP_distance);
+        telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD_distance);
+        telemetry.addData("Step Size", "%.4f (O)", stepSizes[stepIndex]);
 
 
         Intake.on();

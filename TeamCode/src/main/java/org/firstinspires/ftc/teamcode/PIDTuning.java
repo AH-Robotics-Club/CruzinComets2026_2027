@@ -1,12 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+@TeleOp
 public class PIDTuning extends OpMode {
     private DcMotorEx shooter;
     private boolean shooter_on = false;
@@ -35,20 +37,20 @@ public class PIDTuning extends OpMode {
         }
 
         if (shooter_on){
-            shooter.setVelocity(2000.0);
+            shooter.setVelocity(2000);
 
         }else{
-            shooter.setPower(0);
+            shooter.setVelocity(0);
         }
         right_bumper_Pressed_LastCycle=gamepad.right_bumper;
 
 
-        if (gamepad1.yWasPressed()){
+        if (gamepad1.triangleWasPressed()){
             p+=order_of_magnitude;
         }
-        else if (gamepad1.bWasPressed()){
+        else if (gamepad1.circleWasPressed()){
             d+=order_of_magnitude;
-        } else if (gamepad1.aWasPressed()){
+        } else if (gamepad1.squareWasPressed()){
             f+=order_of_magnitude;
         }
 
@@ -58,24 +60,33 @@ public class PIDTuning extends OpMode {
             order_of_magnitude/=10;
         }
 
-        if (gamepad1.xWasPressed()){
+        if (gamepad1.crossWasPressed()){
             order_of_magnitude*=-1;
         }
 
         telemetry.addLine("Right Bumper Toggles ON/OFF");
         telemetry.addLine();
-        telemetry.addLine("Y button adds change to P");
-        telemetry.addLine("B button adds change to D");
-        telemetry.addLine("A button adds change to F");
+        telemetry.addLine("Triangle button adds change to P");
+        telemetry.addLine("Circle button adds change to D");
+        telemetry.addLine("Square button adds change to F");
         telemetry.addLine();
         telemetry.addLine("D Pad UP multiples change size by 10");
         telemetry.addLine("D Pad Down divides change size by 10");
+        telemetry.addLine("X button reverses change direction");
+
 
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, 0.0, d, f));
         telemetry.addData("P", p);
         telemetry.addData("D", d);
         telemetry.addData("F", f);
         telemetry.addData("Order Of Magnitude", order_of_magnitude);
+        telemetry.addLine();
+        telemetry.addLine();
+        // Display data
+        telemetry.addData("Motor Velocity", shooter.getVelocity()); // Display real velocity of motor
+        telemetry.addData("Target Velocity", 2000); // Display the velocity that the motor should be at
+
+
         telemetry.update();
     }
 }

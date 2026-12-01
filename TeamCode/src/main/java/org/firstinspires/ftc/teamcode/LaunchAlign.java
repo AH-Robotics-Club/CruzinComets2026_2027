@@ -53,6 +53,7 @@ public class LaunchAlign extends OpMode {
         // Lines in Pedro pathing cannot have zero length
         Pose end_pose = initial_pose.withX(follower.pose().x()+ 0.001);
         Path path = line(initial_pose, end_pose).linear(initial_pose.heading(), initial_pose.heading()+heading);
+        // Check units
         telemetry.addData("Path", path);
         return follow(follower, path);
     }
@@ -65,7 +66,7 @@ public class LaunchAlign extends OpMode {
     @Override
     public void init() {
         Scheduler.reset();
-        Camera.init("Webcam 1", hardwareMap, telemetry, true);
+        Camera.init("camera", hardwareMap, telemetry, true);
 
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);

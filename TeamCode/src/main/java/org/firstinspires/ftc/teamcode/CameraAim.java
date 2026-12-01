@@ -161,23 +161,23 @@ public class CameraAim extends OpMode {
 
         // Update P and D on the fly
         // 'B' button cycles through different step sizes for tuning precision
-        if (gamepad1.bWasPressed()){
-            stepIndex = (stepIndex+1)%stepSizes.length; // Modulo wraps the index back to 0.
-        }
-
-        if (gamepad1.dpadLeftWasPressed()){
-            kP_distance-=stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadRightWasPressed()){
-            kP_distance+=stepSizes[stepIndex];
-        }
-
-        if (gamepad1.dpadUpWasPressed()){
-            kD_distance+=stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadDownWasPressed()){
-            kD_distance-=stepSizes[stepIndex];
-        }
+//        if (gamepad1.bWasPressed()){
+//            stepIndex = (stepIndex+1)%stepSizes.length; // Modulo wraps the index back to 0.
+//        }
+//
+//        if (gamepad1.dpadLeftWasPressed()){
+//            kP_distance-=stepSizes[stepIndex];
+//        }
+//        if (gamepad1.dpadRightWasPressed()){
+//            kP_distance+=stepSizes[stepIndex];
+//        }
+//
+//        if (gamepad1.dpadUpWasPressed()){
+//            kD_distance+=stepSizes[stepIndex];
+//        }
+//        if (gamepad1.dpadDownWasPressed()){
+//            kD_distance-=stepSizes[stepIndex];
+//        }
 
 
 
@@ -185,10 +185,10 @@ public class CameraAim extends OpMode {
         telemetry.addData("Left Trigger", gamepad1.left_trigger_pressed);
 
 
-        telemetry.addLine("---------------------------------");
-        telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP_distance);
-        telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD_distance);
-        telemetry.addData("Step Size", "%.4f (O)", stepSizes[stepIndex]);
+//        telemetry.addLine("---------------------------------");
+//        telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP_distance);
+//        telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD_distance);
+//        telemetry.addData("Step Size", "%.4f (O)", stepSizes[stepIndex]);
 
 
         Intake.on();

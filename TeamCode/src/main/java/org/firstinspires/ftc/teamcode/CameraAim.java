@@ -39,7 +39,7 @@ public class CameraAim extends OpMode {
     double forward, strafe, rotate;
 
     // ---------------------- controller based PD tuning ----------------------
-    double[] stepSizes = {0.1, 0.001, 0.0001};
+    double[] stepSizes = {0.1, 0.01, 0.001, 0.0001};
     int stepIndex = 2;
 
     // -------------------------- Apriltag ------------------------------
@@ -50,7 +50,6 @@ public class CameraAim extends OpMode {
     public void init() {
         Camera.init("camera", hardwareMap, telemetry, false);
 
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         robot = Constants.create(hardwareMap);
 
         robot.setPose(new Pose(0, 0, 0));
@@ -66,19 +65,28 @@ public class CameraAim extends OpMode {
 
     @Override
     public void loop() {
-
+        ;
         // Get mecanum drive inputs
-        forward = -gamepad1.left_stick_y+((gamepad1.dpad_up?1:0)-(gamepad1.dpad_down?1:0));
-        strafe = -gamepad1.left_stick_x-((gamepad1.dpad_right?1:0)-(gamepad1.dpad_left?1:0));
+        forward = -gamepad1.left_stick_y;
+        strafe = -gamepad1.left_stick_x;
         rotate = gamepad1.right_stick_x;
+
+        // P = 0.0420
+        // D = 0.0001
+        kP=0.0420;
+        kD = 0.0001;
 
         // Get apriltag info
         Camera.get("BLUE AUDIENCE").ifPresent((tag)->{
+            telemetry.addLine("Detected April Tag");
+            telemetry.addData("April Tag Range", tag.ftcPose.range*Math.cos(tag.ftcPose.elevation*Math.PI/180.0));
 
 
             // ----------------------------- Auto Align Rotation Logic -----------------------------
 
             if (gamepad1.left_trigger_pressed){
+                telemetry.addLine("Left Trigger in loop");
+
                 error = goalX  - tag.ftcPose.bearing;
 
                 if (Math.abs(error)<angle_tolerance){
@@ -90,7 +98,7 @@ public class CameraAim extends OpMode {
                     double dT = curTime - lastTime;
                     double dTerm = ((error-lastError) / dT)*kD;
 
-                    rotate = Range.clip(pTerm+dTerm, -0.4, 0.4);
+                    rotate = Range.clip(pTerm+dTerm, -1, 1);
 
                     lastError = error;
                     lastTime=curTime;
@@ -110,34 +118,50 @@ public class CameraAim extends OpMode {
         robot.manual(
                 forward,
                 strafe,
-                rotate
+                -rotate
         );
 
 
         // Update P and D on the fly
         // 'B' button cycles through different step sizes for tuning precision
-        if (gamepad1.bWasPressed()){
-            stepIndex = (stepIndex+1)%stepSizes.length; // Modulo wraps the index back to 0.
-        }
+//        if (gamepad1.bWasPressed()){
+//            stepIndex = (stepIndex+1)%stepSizes.length; // Modulo wraps the index back to 0.
+//        }
+//
+//        if (gamepad1.dpadLeftWasPressed()){
+//            kP-=stepSizes[stepIndex];
+//        }
+//        if (gamepad1.dpadRightWasPressed()){
+//            kP+=stepSizes[stepIndex];
+//        }
+//
+//        if (gamepad1.dpadUpWasPressed()){
+//            kD+=stepSizes[stepIndex];
+//        }
+//        if (gamepad1.dpadDownWasPressed()){
+//            kD-=stepSizes[stepIndex];
+//        }
 
-        if (gamepad1.dpadLeftWasPressed()){
-            kP-=stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadRightWasPressed()){
-            kP+=stepSizes[stepIndex];
-        }
 
-        if (gamepad1.dpadUpWasPressed()){
-            kD+=stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadDownWasPressed()){
-            kD-=stepSizes[stepIndex];
-        }
+
+        telemetry.addData("Rotate", rotate);
+        telemetry.addData("Left Trigger", gamepad1.left_trigger_pressed);
+
+
+//        telemetry.addLine("---------------------------------");
+//        telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP);
+//        telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD);
+//        telemetry.addData("Step Size", "%.4f (O)", stepSizes[stepIndex]);
+
 
         Intake.on();
         robot.update();
+        telemetry.update();
+        Shooter.on();
 
 
 
     }
 }
+
+

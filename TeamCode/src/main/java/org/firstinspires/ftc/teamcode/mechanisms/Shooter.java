@@ -10,49 +10,62 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 
+
+/*
+This mechanism lets the Shooter be controlled without having the code in the main file.
+
+
+ */
+
 public class Shooter {
 
-    private static DcMotorEx shooter;
+    private static DcMotorEx shooter; // This is the shooter motor
 
-    private static double rps = 0;
-    private final static double ticks_per_rotation = 28;
+    private static double rps = 0; // This is the default speed in rotations per second
+    private final static double ticks_per_rotation = 28; // How many encoder ticks per one full rotation
 
-    private static int direction = 1;
+    private static int direction = 1; // Direction of shooter speed adjustment. Positive is forward. Negative is backword
 
-    private static Gamepad gamepad1;
-    private static Telemetry telemetry;
+    private static Gamepad gamepad1; // The black gamepad attached to the driver station
+    private static Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
 
     public static void init(HardwareMap hwMap, Gamepad gamepad, Telemetry telemetry, String deviceName) {
-        telemetry=telemetry;
-        gamepad1 = gamepad;
+        subtelemetry=telemetry; // Use the main telemetry as subtelemetry
+        gamepad1 = gamepad; // Use the main gamepad in this file
 
-        shooter = hwMap.get(DcMotorEx.class, deviceName);
+        shooter = hwMap.get(DcMotorEx.class, deviceName); // Initialize motor encoder
 
-        shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER); // Set encoder count to 0
+        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // Start using encoder to control velocity
 
 
     }
 
     public static void on() {
 
-        if (gamepad1.dpadUpWasReleased()){
-            rps += 5*direction;
-        }else if (gamepad1.dpadDownWasReleased()){
-            rps -= 5*direction;
-        }else if (gamepad1.xWasReleased()){
-            direction*=-1;
-            rps*=-1;
+        if (gamepad1.dpadUpWasReleased()){ // Press Dpad Up to speed up motor
+            rps += 5; // Increase speed
+        }else if (gamepad1.dpadDownWasReleased()) { // Press Dpad Down to slow down motor
+            rps -= 5;
         }
 
 
-        telemetry.addData("Motor Velocity", shooter.getVelocity());
-        telemetry.addData("RPS", rps);
-        telemetry.addData("Target Velocity", rps*ticks_per_rotation);
+        // Display data
+        subtelemetry.addData("Motor Velocity", shooter.getVelocity()); // Display real velocity of motor
+        subtelemetry.addData("RPS", rps); // Display target rotations per second
+        subtelemetry.addData("Target Velocity", rps*ticks_per_rotation); // Display the velocity that the motor should be at
 
-        telemetry.update();
 
 
-        shooter.setVelocity(rps*ticks_per_rotation);
+        /*
+        The motor's velocity is measured in ticks.
+        So we need to convert rotations per second into ticks per second.
+        Therefore, we multiply by ticks per rotation.
+
+        Rotations     Ticks         Ticks
+        ---------- * --------  =    --------
+           Second    Rotation        Second
+         */
+        shooter.setVelocity(rps*ticks_per_rotation); // Velocity is speed but with a direction (Forward or backwards)
     }
 }

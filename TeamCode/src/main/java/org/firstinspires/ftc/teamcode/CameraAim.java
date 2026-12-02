@@ -54,7 +54,7 @@ public class CameraAim extends OpMode {
     int stepIndex = 2;
 
     // -------------------------- Apriltag ------------------------------
-    AprilTagClusterDetection b_aud;
+    AprilTagClusterDetection b_aud; //set to blue audience as of now
 
 
     @Override

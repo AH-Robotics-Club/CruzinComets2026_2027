@@ -57,6 +57,24 @@ public class LaunchAlign extends OpMode {
         telemetry.addData("Path", path);
         return follow(follower, path);
     }
+    //i was unsure if we needed to create a command for left and right
+    private Command forward(double fLength){
+        Pose initial_pose = follower.pose();
+        Pose end_pose = initial_pose.withX(follower.pose().x()+fLength);
+        Path path = line(initial_pose, end_pose);
+        // Check units
+        telemetry.addData("Path", path);
+        return follow(follower, path);
+    }
+
+    private Command advancedMov(double fLength, double heading){
+        Pose initial_pose = follower.pose();
+        Pose end_pose = initial_pose.withX(follower.pose().x()+fLength);
+        Path path = line(initial_pose, end_pose).linear(initial_pose.heading(), initial_pose.heading()+heading);
+        // Check units
+        telemetry.addData("Path", path);
+        return follow(follower, path);
+    }
 
     private Command autoRoutine(double bearing) {
         return rotate(bearing);
@@ -79,7 +97,6 @@ public class LaunchAlign extends OpMode {
     @Override
     public void start() {
         Scheduler.schedule(autoRoutine(180));
-
     }
 
     @Override

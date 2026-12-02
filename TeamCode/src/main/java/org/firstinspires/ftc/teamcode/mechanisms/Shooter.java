@@ -19,6 +19,8 @@ This mechanism lets the Shooter be controlled without having the code in the mai
  */
 
 public class Shooter {
+    static boolean shooter_on = false;
+
 
     private static DcMotorEx shooter; // This is the shooter motor
 
@@ -31,6 +33,7 @@ public class Shooter {
     private static Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
 
     public static void init(HardwareMap hwMap, Gamepad gamepad, Telemetry telemetry, String deviceName) {
+        shooter_on=false;
         subtelemetry = telemetry; // Use the main telemetry as subtelemetry
         gamepad1 = gamepad; // Use the main gamepad in this file
 
@@ -49,11 +52,22 @@ public class Shooter {
 
     public static void on() {
 
-        if (gamepad1.dpadUpWasReleased()) { // Press Dpad Up to speed up motor
-            rps += 5; // Increase speed
-        } else if (gamepad1.dpadDownWasReleased()) { // Press Dpad Down to slow down motor
-            rps -= 5;
+        if (gamepad1.left_trigger_pressed){
+            shooter_on = !shooter_on;
         }
+        if (shooter_on){
+            rps=100;
+        }else{
+            rps=0;
+        }
+
+//        if (gamepad1.dpadUpWasReleased()) { // Press Dpad Up to speed up motor
+//            rps += 5; // Increase speed
+//        } else if (gamepad1.dpadDownWasReleased()) { // Press Dpad Down to slow down motor
+//            rps -= 5;
+//        }
+
+
 
 
         // Display data

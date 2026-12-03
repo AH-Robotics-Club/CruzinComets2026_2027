@@ -36,11 +36,15 @@ public class Camera {
     private static AprilTagProcessor aprilTag;
     private static VisionPortal visionPortal;
 
-    private static boolean ourTelemetry;
-    private static Telemetry subTelemetry;
+    private static boolean telemetryOn; // Only turn on telemetry is we want to
+    private static Telemetry telemetry;
 
-    public static void init(String cameraName, HardwareMap hardwareMap, Telemetry telemetry, boolean useTelemetry) {
-
+    public static void init(String cameraName, HardwareMap hardwareMap, Telemetry external_telemetry, boolean useTelemetry) {
+        telemetry=external_telemetry;
+        telemetryOn = useTelemetry;
+        if (telemetryOn){
+            telemetry.addLine("Camera initialized");
+        }
         aprilTag = new AprilTagProcessor.Builder()
 
                 // The following default settings are available to un-comment and edit as needed.
@@ -71,8 +75,7 @@ public class Camera {
         // Build the Vision Portal, using the above settings.
         visionPortal = builder.build();
 
-        ourTelemetry = useTelemetry;
-        subTelemetry = telemetry;
+
 
 
     }
@@ -81,7 +84,10 @@ public class Camera {
     // So, we use Optional
     // It allows use to return either the list or nothing
     public static List<String> detectedTags() {
-        subTelemetry.addLine("Detecting");
+        if (telemetryOn){
+            telemetry.addLine("Detecting");
+
+        }
 
         // We will put the integer numbers of the detected tags here
         // We don't need all of the information for every tag
@@ -113,15 +119,16 @@ public class Camera {
                 detected_tags.add(clusterDet.metadata.name);
 
                 // Adding the cluster name to
-                if (ourTelemetry) {
+                if (telemetryOn) {
                     // Tag clusters have specific names, not id's.
-                    subTelemetry.addData("====== Tag Cluster", clusterDet.metadata.name);
+                    telemetry.addData("====== Tag Cluster", clusterDet.metadata.name);
                     // Percent tags found is to determine if anything is blocking the tags
-                    subTelemetry.addData("Percent tags found", clusterDet.percentClusterFound);
-                    subTelemetry.addData("Range", detection.ftcPose.range);
-                    subTelemetry.addData("Bearing", detection.ftcPose.bearing);
-                    subTelemetry.addData("Elevation", detection.ftcPose.elevation);
+                    telemetry.addData("Percent tags found", clusterDet.percentClusterFound);
+                    telemetry.addData("Range", detection.ftcPose.range);
+                    telemetry.addData("Bearing", detection.ftcPose.bearing);
+                    telemetry.addData("Elevation", detection.ftcPose.elevation);
                 }
+
 
             }
         }
@@ -140,7 +147,9 @@ public class Camera {
                 // String == other_string checks if they are both the same variable
                 // So we must use .equals for String comparisons
                 if (name.equals(cluster_detection.metadata.name) || name.equals(cluster_detection.metadata.shortName)) {
-                    subTelemetry.addLine("Detected tag");
+                    if (telemetryOn){
+                        telemetry.addLine("Detected tag");
+                    }
                     return Optional.of(cluster_detection);
                 }
             }

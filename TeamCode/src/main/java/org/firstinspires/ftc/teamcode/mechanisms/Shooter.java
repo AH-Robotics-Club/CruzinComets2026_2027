@@ -52,7 +52,7 @@ public class Shooter {
 
     public static void on() {
 
-        if (gamepad1.left_trigger_pressed){
+        if (gamepad1.circleWasReleased()){
             shooter_on = !shooter_on;
         }
         if (shooter_on){

@@ -23,13 +23,13 @@ public class AutoAlign {
     private static double lastTime = 0;
 
     // ----------- Forward PID Controller -----------
-    private static double kP_distance=0.0500; // Experimentally determined P value
+    private static double kP_distance=0.0400; // Experimentally determined P value
     private static double error_distance = 0.0;
     private static double lastError_distance = 0.0;
     private static double goalRange = 50.0; // Offset
     private static double goalY_distance = 0.0; // Offset
     private static double distance_tolerance = 0.4;
-    private static double kD_distance = 0.0010; // Experimentally determined D value
+    private static double kD_distance = 0.0001; // Experimentally determined D value
     private static double curTime_distance = 0;
     private static double lastTime_distance = 0;
 
@@ -73,7 +73,7 @@ public class AutoAlign {
             double dT_distance = curTime_distance - lastTime_distance;
             double dTerm_distance = ((error_distance-lastError_distance) / dT_distance)*kD_distance;
 
-            forward = Range.clip(pTerm_distance+dTerm_distance, -1, 1);
+            forward = Range.clip(pTerm_distance+dTerm_distance, -0.4, 0.4);
 
             lastError_distance = error_distance;
             lastTime_distance=curTime_distance;

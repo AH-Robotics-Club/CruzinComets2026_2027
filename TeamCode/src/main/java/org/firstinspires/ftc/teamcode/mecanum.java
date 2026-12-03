@@ -19,6 +19,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 @TeleOp(name = "Mecanum")
 public class mecanum extends OpMode {
+
     private static ElapsedTime timer = new ElapsedTime();
     private double startTime;
 
@@ -46,22 +47,19 @@ public class mecanum extends OpMode {
         startTime = timer.seconds();
 
         // Remember to initialize camera
-        Camera.init("camera", hardwareMap, telemetry, false);
-
+        Camera.init("camera", hardwareMap, telemetry, true);
+        telemetry.update();
     }
 
     @Override
     public void loop() {
-        telemetry.addData("Pose X:", follower.pose().x());
-        telemetry.addData("Pose Y:", follower.pose().y());
-        telemetry.addData("Heading:", follower.pose().heading());
-        telemetry.update();
+        telemetry.addData("Auto Align: ", autoAlign);
 
         forward = -gamepad1.left_stick_y + ((gamepad1.dpad_up ? 1 : 0) - (gamepad1.dpad_down ? 1 : 0));
         strafe = -gamepad1.left_stick_x - ((gamepad1.dpad_right ? 1 : 0) - (gamepad1.dpad_left ? 1 : 0));
         rotate = gamepad1.right_stick_x;
 
-        if (gamepad1.right_trigger_pressed) {
+        if (gamepad1.crossWasReleased()) {
             autoAlign = !autoAlign;
 
         }
@@ -82,6 +80,10 @@ public class mecanum extends OpMode {
         follower.update();
 
         Shooter.on();
+
+        telemetry.update();
+
+
 
 
 

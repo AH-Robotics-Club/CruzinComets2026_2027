@@ -31,7 +31,7 @@ public class Intake {
         /*
         *
         * Servos are essentially small motors with two modes: servo mode and continuous rotation mode.
-        * As of 12/3/2026 we are using Dual Mode Gobilda Servos.
+        * As of 12/3/2026 we are using Dual Mode GoBilda Servos.
         * In Servo Mode, they can turn up to 300 degrees accurately.
         * In Continuous Rotation Mode, they can be powered between [-1.0, 1.0] for backwards and forwards.
         *

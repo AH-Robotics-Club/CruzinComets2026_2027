@@ -72,11 +72,11 @@ public class CameraAim extends OpMode {
     public void start(){
         resetRuntime();
         curTime=getRuntime();
+
     }
 
     @Override
     public void loop() {
-        ;
         // Get mecanum drive inputs
         forward = -gamepad1.left_stick_y;
         strafe = -gamepad1.left_stick_x;

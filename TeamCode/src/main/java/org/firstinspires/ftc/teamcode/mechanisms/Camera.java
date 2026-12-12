@@ -40,9 +40,9 @@ public class Camera {
     private static Telemetry telemetry;
 
     public static void init(String cameraName, HardwareMap hardwareMap, Telemetry external_telemetry, boolean useTelemetry) {
-        telemetry=external_telemetry;
+        telemetry = external_telemetry;
         telemetryOn = useTelemetry;
-        if (telemetryOn){
+        if (telemetryOn) {
             telemetry.addLine("Camera initialized");
         }
         aprilTag = new AprilTagProcessor.Builder()
@@ -76,15 +76,11 @@ public class Camera {
         visionPortal = builder.build();
 
 
-
-
     }
 
-    // We don't always know if we will detect AprilTags
-    // So, we use Optional
-    // It allows use to return either the list or nothing
+    // Return the names of all detected tags in a list
     public static List<String> detectedTags() {
-        if (telemetryOn){
+        if (telemetryOn) {
             telemetry.addLine("Detecting");
 
         }
@@ -137,8 +133,7 @@ public class Camera {
         return detected_tags;
     }
 
-
-
+    // Return the tag of a specific name
     public static Optional<AprilTagClusterDetection> get(String name) {
         List<AprilTagDetection> detections = aprilTag.getDetections();
 
@@ -149,7 +144,7 @@ public class Camera {
                 // String == other_string checks if they are both the same variable
                 // So we must use .equals for String comparisons
                 if (name.equals(cluster_detection.metadata.name) || name.equals(cluster_detection.metadata.shortName)) {
-                    if (telemetryOn){
+                    if (telemetryOn) {
                         telemetry.addLine("Detected tag");
                         if (telemetryOn) {
                             // Tag clusters have specific names, not id's.
@@ -199,10 +194,74 @@ public class Camera {
 //    }
 
 
-    public static boolean isScorable() {
+    /*
+    *
+    *
+    * The robot will get all detections from the camera.
+    * It will then check each detection.
+    * If the detection is a cluster (The groups of 4 april tags on the hive)
+    *   If we are on blue team
+    *       It checks whether the tag is blue scoring or blue audience (The two sides of the hive)
+    *       If the absolute value of the roll of the tag (The orientation of the april tag relative to the robot) is less than 100, it is right side up
+                It returns the tag
+                * Theoretically, a perfectly upside down tag is either 180 or -180 degrees
+    *
+    * Sometimes the camera cannot detect any tags of the correct color.
+    * Because of that, we use Optionals. An optional is an object that stores the desired
+    * value--the AprilTagClusterDetection--or null (Optional.empty())
+    *
+    * Then, we can run code only when the Optional is not empty (not null) by running
+    * optional_object.ifPresent(method we want to run)
+    * */
+    public static Optional<AprilTagClusterDetection> scoringTag(String color) {
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
-        // TODO Use this link to check the orientation of the hive https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-apriltag-clusters/tech-tip-apriltag-clusters.html
-        return false;
+        for (AprilTagDetection detection : currentDetections) {
+
+
+            if (detection instanceof AprilTagClusterDetection) { // If the detection is of type AprilTagClusterDetection, rather than AprilTagSingleDetection
+
+                // Cluster tags are two clusters side by side
+                // Look under the hive for an example
+                // By detecting two known tags at once, the program can calculate
+                // the exact position of the robot on the field
+                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection; // Cast it into the cluster type. It is like casting a double to an integer when the double is like 5.0, -10.0, etc
+
+
+                // -100.0 degrees < clusterDet.ftcPose.roll < 100.0 degrees
+                if (clusterDet.ftcPose.roll < 100.0 && clusterDet.ftcPose.roll > -100.0) {
+
+                    // Java is weird
+                    // Using == to compare objects does stupid stuff
+                    // So we must use Objects.equals(object1, object2) instead of object1==object2
+                    if (Objects.equals(color, "blue")) { // If we are on blue team
+                        if (Objects.equals(clusterDet.metadata.name, "BLUE AUDIENCE") || Objects.equals(clusterDet.metadata.name, "BLUE SCORING")) { // If the tags are on the blue hive
+                            if (telemetryOn) { // We want telemetry turned off in competition to save processing time
+
+                                telemetry.addData("Orientation", clusterDet.ftcPose.roll);
+                            }
+                            return Optional.of(clusterDet); // Return tag we founded. The optional object will it as the value.
+                        }
+                    } else if (Objects.equals(color, "red")) { // If we are on red team
+
+                        if (Objects.equals(clusterDet.metadata.name, "RED AUDIENCE") || Objects.equals(clusterDet.metadata.name, "RED SCORING")) { // If the tags are on the red hive
+                                if (telemetryOn) { // We want telemetry turned off in competition to save processing time
+
+                                    telemetry.addData("Orientation", clusterDet.ftcPose.roll);
+                                }
+                                return Optional.of(clusterDet); // Return tag we founded. The optional object will it as the value.
+
+
+
+                        }
+                    }
+                }
+
+
+            }
+        }
+        return Optional.empty(); // We did not detect any tags. Null checking annoying, so we use an empty optional instead.
+
     }
 
 }

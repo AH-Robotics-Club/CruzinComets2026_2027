@@ -21,6 +21,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
 
+    public static double drive_speed = 0.7; // The percent we multiply the joy stick input by
+    public static double dpad_speed = 0.3; // The percent we multiply the dpad input by
+
 
     // Each follower variable must be turned into the class, because those classes are implemented in the type needed
     // We need to create the object with its specific configuration
